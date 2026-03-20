@@ -1,51 +1,62 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseGuards } from "@nestjs/common";
 import { PostagemService } from "../services/postagem.service";
 import { Postagem } from "../entities/postagem.entity";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../../auth/guard/jwd-auth.guard";
 
 
+
+//O controller recebe requisições do usuário.
+@ApiTags('Postagem')
 @UseGuards(JwtAuthGuard)
-@Controller("/postagens")
+@Controller("/postagens")//Define rota base
+@ApiBearerAuth()
 export class PostagemController{
+    constructor(//Controller → usa service para acessar o banco.
+        private readonly postagemService: PostagemService // injeção de dependencia da classe postagem service
 
-    constructor(
-        private readonly postagemService: PostagemService
     ){}
-
+    //Criar rota GET
     @Get()
-    @HttpCode(HttpStatus.OK)
-    findAll(): Promise<Postagem[]>{
-        return this.postagemService.findAll();
+    @HttpCode(HttpStatus.OK)//GET /postagens
+    findAll():Promise<Postagem[]>{
+        return this.postagemService.findAll();//Cliente → Controller → Service → Banco → retorna dados
     }
 
+    //Criar rota GET
     @Get('/:id')
     @HttpCode(HttpStatus.OK)
-    findById(@Param('id', ParseIntPipe) id: number): Promise<Postagem>{
-        return this.postagemService.findById(id);
+    findByid(@Param('id', ParseIntPipe)id:number):Promise<Postagem>{
+        return  this.postagemService.findById(id);
+    }
+
+     //Criar rota GET
+    @Get('/titulo/:titulo')
+    @HttpCode(HttpStatus.OK)
+    findAllByTitulo(@Param('titulo')titulo:string):Promise<Postagem[]>{
+        return  this.postagemService.findAllByTitulo(titulo);
     }
     
-     @Get('/titulo/:titulo')
-    @HttpCode(HttpStatus.OK)
-    findAllByTitulo(@Param('titulo') titulo: string): Promise<Postagem[]>{
-        return this.postagemService.findAllByTitulo(titulo);
-    }
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    CREATE(@Body() postagem: Postagem): Promise<Postagem>{
+    create(@Body()postagem:Postagem):Promise<Postagem>{// @body para acessar o corpo
         return this.postagemService.create(postagem);
     }
 
     
     @Put()
     @HttpCode(HttpStatus.OK)
-    UPDATE(@Body() postagem: Postagem): Promise<Postagem>{
+    update(@Body()postagem:Postagem):Promise<Postagem>{// @body para acessar o corpo
         return this.postagemService.update(postagem);
     }
 
-    @Delete("/:id")
+    @Delete('/:id')
     @HttpCode(HttpStatus.NO_CONTENT)
-    delete(@Param("id", ParseIntPipe) id: number){
-        return this.postagemService.delete(id);
+    delete(@Param('id', ParseIntPipe)id:number){
+        return  this.postagemService.delete(id);
     }
+
+
+
 }
