@@ -2,6 +2,11 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PostagemModule } from './postagem/postagem.module';
 import { Postagem } from './postagem/entities/postagem.entity';
+import { TemaModule } from './tema/tema.module';
+import { Tema } from './tema/entities/tema.entity';
+import { AuthModule } from './auth/auth.module';
+import { UsuarioModule } from './usuario/usuario.module';
+import { Usuario } from './usuario/entities/usuario.entity';
 
 @Module({
   imports: [
@@ -12,10 +17,14 @@ import { Postagem } from './postagem/entities/postagem.entity';
       username: 'root',
       password: '0800',
       database: 'db_blogpessoal',
-      entities: [Postagem],
+      entities: [Postagem, Tema, Usuario],
       synchronize: true,
+      logging: true,
     }),
-    PostagemModule
+    PostagemModule,
+    TemaModule,
+    AuthModule,
+    UsuarioModule
   ],
   controllers: [],
   providers: [],
